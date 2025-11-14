@@ -1,0 +1,30 @@
+services:
+  translator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: translator-service
+    ports:
+      - "5000:5000"
+    environment:
+      - LOG_LEVEL=INFO
+      - MODEL_CACHE_DIR=/app/models
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import requests; requests.get('http://localhost:5000/health')",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - translator-network
+
+networks:
+  translator-network:
+    driver: bridge
